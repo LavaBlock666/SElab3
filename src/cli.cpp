@@ -236,7 +236,7 @@ class ConsoleUI {
   }
 
   void SeedIfEmpty() {
-    SeedDemoData(categories_, users_, user_service_, item_service_);
+    SeedDemoData(categories_, users_, items_, user_service_, item_service_);
     SaveAll();
   }
 

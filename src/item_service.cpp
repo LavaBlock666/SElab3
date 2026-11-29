@@ -105,7 +105,14 @@ Item ItemService::SubmitForReview(const std::string& seller_id,
   if (item.status == ItemStatus::kPending) {
     return item;
   }
-  return Transition(item_id, ItemStatus::kPending, seller_id, "提交审核");
+  Item result = Transition(item_id, ItemStatus::kPending, seller_id, "提交审核");
+  for (const auto& user : users_.All()) {
+    if (user.HasRole(Role::kAdmin)) {
+      internal::Notify(notifications_, clock_, ids_, user.id, "待审核",
+                       "商品《" + result.title + "》已提交审核，等待处理");
+    }
+  }
+  return result;
 }
 
 Item ItemService::Approve(const std::string& admin_id,

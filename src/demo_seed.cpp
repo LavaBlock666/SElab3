@@ -9,7 +9,8 @@
 namespace campus {
 
 void SeedDemoData(ICategoryRepository& categories, IUserRepository& users,
-                  UserService& user_service, ItemService& item_service) {
+                  IItemRepository& items, UserService& user_service,
+                  ItemService& item_service) {
   if (!categories.All().empty()) {
     return;
   }
@@ -56,8 +57,9 @@ void SeedDemoData(ICategoryRepository& categories, IUserRepository& users,
       Item item = item_service.CreateDraft(
           seller.id, all_categories[entry.category_index].id, entry.title,
           entry.description, entry.price);
-      item_service.SubmitForReview(seller.id, item.id);
-      item_service.Approve(admin.id, item.id);
+      // 演示商品直接置为已发布，避免演示数据触发管理员审核通知。
+      item.status = ItemStatus::kPublished;
+      items.Update(item);
     } catch (const DomainError&) {
       // 单条失败不影响其余演示数据。
     }

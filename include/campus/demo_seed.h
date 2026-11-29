@@ -11,7 +11,8 @@ namespace campus {
 
 // 分类或用户已存在时不重复写入；调用方负责保存各表。
 void SeedDemoData(ICategoryRepository& categories, IUserRepository& users,
-                  UserService& user_service, ItemService& item_service);
+                  IItemRepository& items, UserService& user_service,
+                  ItemService& item_service);
 
 }  // namespace campus
 

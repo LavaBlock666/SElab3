@@ -59,6 +59,12 @@ Report ReportService::Submit(const std::string& reporter_id,
   report.status = ReportStatus::kPending;
   report.created_at = now;
   reports_.Add(report);
+  for (const auto& user : users_.All()) {
+    if (user.HasRole(Role::kAdmin)) {
+      internal::Notify(notifications_, clock_, ids_, user.id, "新举报",
+                       "收到对商品《" + item.title + "》的举报，等待处理");
+    }
+  }
 
   internal::WriteLog(logs_, clock_, ids_, reporter_id, "提交举报", "举报",
                      report.id, ReportReasonLabel(reason));

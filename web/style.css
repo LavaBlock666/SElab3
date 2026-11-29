@@ -1551,3 +1551,113 @@ html.no-scrollbar .topbar {
   font-size: 24px;
   line-height: 1.3;
 }
+
+/* ---------------- 2026-11-29 本轮 ---------------- */
+
+/* 自定义细滚动条（替代原生） */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #c1c7d2 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c7d2;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #aab2c0;
+}
+
+/* 返回顶部 */
+.back-to-top {
+  position: fixed;
+  right: 28px;
+  bottom: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+  z-index: 90;
+}
+
+.back-to-top:hover {
+  background: #f7f9fc;
+}
+
+/* 预约须知排版 */
+.notice-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.notice-list {
+  margin: 0;
+  padding-left: 20px;
+  color: #646a73;
+  line-height: 1.9;
+}
+
+.notice-list li {
+  margin: 2px 0;
+}
+
+/* 商品审核 / 举报处理：右侧固定，左侧列表滚动 */
+#app-view.screen-audit .main,
+#app-view.screen-reports .main {
+  height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 14px;
+}
+
+#app-view.screen-audit .split,
+#app-view.screen-reports .split {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+#audit-list,
+#report-list,
+#audit-detail,
+#report-detail {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+#audit-list,
+#report-list {
+  padding-right: 4px;
+}
+
+/* 通知按钮：文字居中，右侧给红点留位置 */
+#btn-notify {
+  position: relative;
+  min-width: 78px;
+  padding-right: 30px;
+  text-align: center;
+}
+
+#notify-dot {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}

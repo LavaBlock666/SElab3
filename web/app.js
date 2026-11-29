@@ -175,6 +175,7 @@ async function refreshNotifyDot() {
 // ---------------------------------------------------------------- 路由
 
 function go(screen, payload) {
+  window.scrollTo(0, 0);
   if (screen === 'detail' && state.screen && state.screen !== 'detail') {
     state.detailReturn = state.screen;
   }
@@ -285,7 +286,19 @@ async function loadItems(notifyEmpty = false) {
     min: state.filters.min, max: state.filters.max,
     sort: state.filters.sort, page: String(state.filters.page)
   });
-  const data = await api('/api/items?' + params.toString());
+  let data;
+  try {
+    data = await api('/api/items?' + params.toString());
+  } catch (error) {
+    const grid = $('#grid');
+    if (grid) grid.innerHTML = '';
+    const pager = $('#pager');
+    if (pager) pager.innerHTML = '';
+    const sub = $('#browse-sub');
+    if (sub) sub.textContent = '';
+    toast(error.message, true);
+    return;
+  }
   $('#browse-sub').textContent = `共 ${data.total} 件在售商品 · 按${state.filters.sort === 'latest' ? '发布时间' : '价格'}排序`;
   const grid = $('#grid');
   if (!data.items.length) {
@@ -369,7 +382,7 @@ async function renderDetail(main) {
         <div class="detail-image">${item.image ? `<img src="${esc(item.image)}" alt="商品图片" />` : '商品图片（占位）'}</div>
         <div class="card" style="margin-top:20px">
           <h3 style="margin:0 0 12px;font-size:15px">商品描述</h3>
-          <p style="color:#646a73;line-height:1.9;margin:0">${esc(item.description)}</p>
+          <p style="color:#646a73;line-height:1.9;margin:0">${item.description ? esc(item.description) : '暂无描述'}</p>
         </div>
       </div>
       <div>
@@ -382,9 +395,12 @@ async function renderDetail(main) {
         </div>
         ${item.reject_reason ? `<div class="notice">驳回理由：${esc(item.reject_reason)}</div>` : ''}
         <div class="notice">
-          <strong>预约须知</strong><br />
-          同一商品仅允许一条有效预约；预约后等待卖家确认，确认前可取消。<br />
-          平台仅记录线下交易，不涉及在线支付与物流。
+          <div class="notice-title">预约须知</div>
+          <ul class="notice-list">
+            <li>同一商品仅允许一条有效预约，先到先得。</li>
+            <li>预约后等待卖家确认，确认前可以取消。</li>
+            <li>平台仅记录线下交易，不涉及在线支付与物流。</li>
+          </ul>
         </div>
         ${mine ? `<div class="notice" style="border-color:#f5dfb0;background:#fff9ec">
           <strong>你的预约状态：${esc(mine.status_label)}</strong><br />
@@ -1147,6 +1163,19 @@ $('#global-refresh').addEventListener('click', () => {
   } else {
     go(state.screen);
   }
+});
+
+function updateBackToTop() {
+  const button = document.querySelector('#back-to-top');
+  if (button) {
+    button.hidden = window.scrollY < 240;
+  }
+}
+
+window.addEventListener('scroll', updateBackToTop, { passive: true });
+
+$('#back-to-top').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 $('#btn-logout').addEventListener('click', async () => {

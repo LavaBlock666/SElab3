@@ -1006,7 +1006,7 @@ class WebApp {
   // ---------- 初始化演示数据 ----------
 
   void SeedIfEmpty() {
-    SeedDemoData(categories_, users_, user_service_, item_service_);
+    SeedDemoData(categories_, users_, items_, user_service_, item_service_);
     SaveAll();
   }
 
