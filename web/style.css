@@ -1918,3 +1918,24 @@ html {
     height: auto;
   }
 }
+
+/* 右上角账户框固定宽度，用户名过长省略 */
+.account-button {
+  width: 180px;
+  min-width: 180px;
+  max-width: 180px;
+  overflow: hidden;
+}
+
+#account-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.account-caret {
+  flex: none;
+}

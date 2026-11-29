@@ -377,3 +377,11 @@
   恢复原来的纵向位置。
 - 自测：浏览器实测登录、注册、切回登录三种状态，标题 top 均为 93、页签 top 均为 206、
   容器高度均为 640，完全一致。
+
+## 记录 34：固定右上角账户框宽度（本轮）
+
+- `.account-button` 固定 180px（width/min/max 均 180），内部 `#account-name` 使用
+  `flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap`。
+- 用户名过长时显示省略号，鼠标悬停通过 `title` 查看完整名称；修改用户名后同步更新 title。
+- 自测：设置超长用户名后按钮宽度仍为 180，文本区域 clientWidth=139、scrollWidth=169，
+  computed `text-overflow: ellipsis`、`white-space: nowrap`、`overflow: hidden`。

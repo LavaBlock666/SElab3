@@ -145,6 +145,7 @@ async function showApp(user) {
   $('#app-view').hidden = false;
   $('#global-refresh').hidden = false;
   $('#account-name').textContent = user.nickname || user.email;
+  $('#account-name').title = user.nickname || user.email;
   state.categories = await api('/api/categories');
   refreshNotifyDot();
   if (notifyTimer) {
@@ -1344,6 +1345,8 @@ $('#menu-nickname').addEventListener('click', () => {
         });
         state.user.nickname = updated.nickname;
         document.querySelector('#account-name').textContent =
+          updated.nickname || updated.email;
+        document.querySelector('#account-name').title =
           updated.nickname || updated.email;
         closeModal();
         toast('用户名已修改');
