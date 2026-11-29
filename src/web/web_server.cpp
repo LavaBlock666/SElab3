@@ -424,6 +424,9 @@ class WebApp {
     if (method == "POST" && path == "/api/admin/item") {
       return AdminItemAction(request);
     }
+    if (method == "GET" && path == "/api/reports/today") {
+      return ReportsToday(request);
+    }
     if (method == "GET" && path == "/api/reports") {
       return ReportList(request);
     }
@@ -811,6 +814,23 @@ class WebApp {
     out << "{\"message\":\"已下架并退回草稿\",\"item\":" << ItemJson(item, "", "")
         << "}";
     return JsonOk(out.str());
+  }
+
+  Response ReportsToday(const Request& request) {
+    auto user = CurrentUser(request);
+    if (!user) {
+      throw DomainError(ErrorCode::kUnauthorized, "请先登录");
+    }
+    Timestamp now = clock_.Now();
+    int count = 0;
+    for (const auto& report : reports_.All()) {
+      if (report.reporter_id == user->id &&
+          IsSameLocalDay(report.created_at, now)) {
+        ++count;
+      }
+    }
+    return JsonOk("{\"count\":" + std::to_string(count) +
+                  ",\"limit\":5}");
   }
 
   Response ReportList(const Request& request) {

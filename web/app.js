@@ -455,7 +455,19 @@ async function renderDetail(main) {
   }
   const report = $('#btn-report');
   if (report) {
-    report.addEventListener('click', () => openReportModal(item));
+    report.addEventListener('click', async () => {
+      try {
+        const info = await api('/api/reports/today');
+        if (info.count >= info.limit) {
+          toast('每天最多举报 5 次，请明天再试', true);
+          return;
+        }
+      } catch (error) {
+        toast(error.message, true);
+        return;
+      }
+      openReportModal(item);
+    });
   }
   const adminOffline = $('#btn-admin-offline');
   if (adminOffline) {

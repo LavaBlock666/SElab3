@@ -1682,3 +1682,13 @@ html {
   width: 0;
   height: 0;
 }
+
+/* 内层滚动容器同样隐藏滚动条 */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
