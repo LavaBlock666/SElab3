@@ -86,7 +86,7 @@ Reservation ReservationService::Reserve(const std::string& buyer_id,
   internal::WriteLog(logs_, clock_, ids_, buyer_id, "预约商品", "预约",
                      reservation.id, item.title);
   internal::Notify(notifications_, clock_, ids_, item.seller_id, "新的预约",
-                   "商品《" + item.title + "》收到新的预约请求，请及时确认");
+                   "商品“" + item.title + "”收到新的预约请求，请及时确认");
   return reservation;
 }
 
@@ -122,7 +122,7 @@ Reservation ReservationService::Cancel(const std::string& buyer_id,
   internal::WriteLog(logs_, clock_, ids_, buyer_id, "取消预约", "预约",
                      reservation.id, item.title);
   internal::Notify(notifications_, clock_, ids_, item.seller_id, "预约取消",
-                   "商品《" + item.title + "》的预约已被买家取消");
+                   "商品“" + item.title + "”的预约已被买家取消");
   return reservation;
 }
 
@@ -154,7 +154,7 @@ Reservation ReservationService::Confirm(const std::string& seller_id,
   internal::WriteLog(logs_, clock_, ids_, seller_id, "确认交易", "预约",
                      reservation.id, item.title);
   internal::Notify(notifications_, clock_, ids_, reservation.buyer_id, "预约确认",
-                   "卖家已确认商品《" + item.title + "》，请线下交付");
+                   "卖家已确认商品“" + item.title + "”，请线下交付");
   return reservation;
 }
 
@@ -186,7 +186,7 @@ Reservation ReservationService::Complete(const std::string& buyer_id,
   internal::WriteLog(logs_, clock_, ids_, buyer_id, "确认完成", "预约",
                      reservation.id, item.title);
   internal::Notify(notifications_, clock_, ids_, item.seller_id, "交易完成",
-                   "商品《" + item.title + "》买家已确认完成");
+                   "商品“" + item.title + "”买家已确认完成");
   return reservation;
 }
 

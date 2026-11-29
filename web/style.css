@@ -1650,14 +1650,14 @@ html {
 /* 通知按钮：文字居中，右侧给红点留位置 */
 #btn-notify {
   position: relative;
-  min-width: 78px;
-  padding-right: 30px;
+  min-width: 70px;
+  padding-right: 20px;
   text-align: center;
 }
 
 #notify-dot {
   position: absolute;
-  right: 10px;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
 }

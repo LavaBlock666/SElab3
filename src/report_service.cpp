@@ -44,8 +44,9 @@ Report ReportService::Submit(const std::string& reporter_id,
   Timestamp now = clock_.Now();
   for (const auto& existing : reports_.All()) {
     if (existing.reporter_id == reporter_id && existing.item_id == item_id &&
+        existing.status == ReportStatus::kPending &&
         now - existing.created_at < kReportWindowSeconds) {
-      // 24 小时内重复举报：返回第一次的结果，不新增记录。
+      // 仅对仍在等待处理的重复举报去重；已处理过的举报允许再次提交。
       return existing;
     }
   }
@@ -62,7 +63,7 @@ Report ReportService::Submit(const std::string& reporter_id,
   for (const auto& user : users_.All()) {
     if (user.HasRole(Role::kAdmin)) {
       internal::Notify(notifications_, clock_, ids_, user.id, "新举报",
-                       "收到对商品《" + item.title + "》的举报，等待处理");
+                       "收到对商品“" + item.title + "”的举报，等待处理");
     }
   }
 
@@ -111,14 +112,14 @@ Report ReportService::Handle(const std::string& admin_id,
         reservation.finished_at = now;
         reservations_.Update(reservation);
         internal::Notify(notifications_, clock_, ids_, reservation.buyer_id,
-                         "预约作废", "商品《" + item->title + "》因举报被下架，预约作废");
+                         "预约作废", "商品“" + item->title + "”因举报被下架，预约作废");
       }
       Item updated = *item;
       updated.status = ItemStatus::kOffline;
       updated.updated_at = now;
       items_.Update(updated);
       internal::Notify(notifications_, clock_, ids_, updated.seller_id,
-                       "商品下架", "商品《" + updated.title + "》因举报成立被下架");
+                       "商品下架", "商品“" + updated.title + "”因举报成立被下架");
     } else {
       report.result += "（商品已进入交易流程，仅记录处理结论）";
     }

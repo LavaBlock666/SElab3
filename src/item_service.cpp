@@ -109,7 +109,7 @@ Item ItemService::SubmitForReview(const std::string& seller_id,
   for (const auto& user : users_.All()) {
     if (user.HasRole(Role::kAdmin)) {
       internal::Notify(notifications_, clock_, ids_, user.id, "待审核",
-                       "商品《" + result.title + "》已提交审核，等待处理");
+                       "商品“" + result.title + "”已提交审核，等待处理");
     }
   }
   return result;
@@ -127,7 +127,7 @@ Item ItemService::Approve(const std::string& admin_id,
   items_.Update(item);
   Item result = Transition(item_id, ItemStatus::kPublished, admin_id, "审核通过");
   internal::Notify(notifications_, clock_, ids_, result.seller_id, "审核结果",
-                   "商品《" + result.title + "》审核通过，已发布");
+                   "商品“" + result.title + "”审核通过，已发布");
   return result;
 }
 
@@ -148,7 +148,7 @@ Item ItemService::Reject(const std::string& admin_id,
   Item result = Transition(item_id, ItemStatus::kDraft, admin_id,
                            "审核驳回：" + item.reject_reason);
   internal::Notify(notifications_, clock_, ids_, result.seller_id, "审核结果",
-                   "商品《" + result.title + "》被驳回：" + item.reject_reason);
+                   "商品“" + result.title + "”被驳回：" + item.reject_reason);
   return result;
 }
 
@@ -175,7 +175,7 @@ Item ItemService::AdminTakeDown(const std::string& admin_id,
   internal::WriteLog(logs_, clock_, ids_, admin_id, "管理员下架", "商品", item.id,
                      item.reject_reason);
   internal::Notify(notifications_, clock_, ids_, item.seller_id, "商品下架",
-                   "商品《" + item.title + "》被管理员下架：" +
+                   "商品“" + item.title + "”被管理员下架：" +
                        item.reject_reason);
   return item;
 }
