@@ -196,7 +196,7 @@ function go(screen, payload) {
   }
   const fab = document.querySelector('#global-refresh');
   if (fab) {
-    fab.hidden = screen === 'publish';
+    fab.hidden = screen === 'publish' || screen === 'detail';
   }
   if (screen === 'detail') state.detailId = payload;
   renderNavigation();

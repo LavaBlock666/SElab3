@@ -1666,3 +1666,9 @@ html {
 .notice {
   white-space: normal;
 }
+
+/* 审核/举报列表底部留白，避免最后一行被刷新按钮遮挡 */
+#audit-list,
+#report-list {
+  padding-bottom: 90px;
+}
