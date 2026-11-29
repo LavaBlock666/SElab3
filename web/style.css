@@ -1889,3 +1889,18 @@ html {
     grid-auto-rows: 280px;
   }
 }
+
+/* 登录/注册页签：字重固定，切换时宽度不变 */
+.tabs {
+  align-items: flex-end;
+  gap: 32px;
+}
+
+.tab {
+  font-weight: 600;
+  text-align: left;
+}
+
+.tab.active {
+  font-weight: 600;
+}
