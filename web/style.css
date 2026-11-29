@@ -1526,7 +1526,7 @@ html.no-scrollbar .topbar {
 }
 
 .login-title {
-  margin: 0;
+  margin: 0 0 64px;
   font-size: 22px;
   line-height: 1.6;
 }
@@ -1535,7 +1535,7 @@ html.no-scrollbar .topbar {
 .textarea::placeholder {
   font-family: inherit;
   font-size: 14px;
-  color: #9aa0a6;
+  color: #6b7280;
 }
 
 .input:-webkit-autofill,
@@ -1556,7 +1556,7 @@ html.no-scrollbar .topbar {
 }
 
 .input::placeholder {
-  color: #9aa0a6;
+  color: #6b7280;
   opacity: 1;
 }
 
