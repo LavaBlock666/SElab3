@@ -1568,3 +1568,16 @@ html.no-scrollbar .topbar {
   font-weight: 400;
   -webkit-text-fill-color: var(--text);
 }
+
+/* 输入框统一抗锯齿，登录/注册区域整体下移一点 */
+.input,
+.textarea {
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabs,
+#login-form,
+#register-form {
+  position: relative;
+  top: 14px;
+}
