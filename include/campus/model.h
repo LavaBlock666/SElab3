@@ -94,6 +94,7 @@ struct User {
   int failed_attempts = 0;
   Timestamp lock_until = 0;
   Timestamp created_at = 0;
+  std::string nickname;
 
   bool HasRole(Role role) const { return roles.count(role) > 0; }
   bool IsLocked(Timestamp now) const {

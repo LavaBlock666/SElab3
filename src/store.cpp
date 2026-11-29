@@ -45,7 +45,8 @@ std::vector<std::string> ToFields(const User& user) {
           ToString(user.status),
           FromInt(user.failed_attempts),
           FromInt(user.lock_until),
-          FromInt(user.created_at)};
+          FromInt(user.created_at),
+          user.nickname};
 }
 
 bool FromFields(const std::vector<std::string>& fields, User* user) {
@@ -62,6 +63,7 @@ bool FromFields(const std::vector<std::string>& fields, User* user) {
   user->failed_attempts = static_cast<int>(ToInt(fields[7]));
   user->lock_until = ToInt(fields[8]);
   user->created_at = ToInt(fields[9]);
+  user->nickname = fields.size() >= 11 ? fields[10] : std::string();
   return true;
 }
 
@@ -287,7 +289,8 @@ std::optional<User> FileUserRepository::FindByAccount(
     const std::string& account) const {
   std::string needle = ToLower(account);
   for (const auto& user : table_.rows()) {
-    if (ToLower(user.email) == needle || user.phone == account) {
+    if (ToLower(user.email) == needle || user.phone == account ||
+        (!user.nickname.empty() && ToLower(user.nickname) == needle)) {
       return user;
     }
   }

@@ -52,6 +52,13 @@ std::vector<OperationLog> LogService::Query(const LogFilter& filter) const {
               }
               return left.id > right.id;
             });
+  if (filter.offset > 0) {
+    if (result.size() <= filter.offset) {
+      result.clear();
+    } else {
+      result.erase(result.begin(), result.begin() + filter.offset);
+    }
+  }
   if (filter.limit > 0 && result.size() > filter.limit) {
     result.resize(filter.limit);
   }

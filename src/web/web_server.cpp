@@ -356,7 +356,7 @@ class WebApp {
     out << "],\"is_admin\":" << (user.HasRole(Role::kAdmin) ? "true" : "false")
         << ",\"is_seller\":" << (user.HasRole(Role::kSeller) ? "true" : "false")
         << ",\"is_buyer\":" << (user.HasRole(Role::kBuyer) ? "true" : "false")
-        << "}";
+        << ",\"nickname\":" << Quote(user.nickname) << "}";
     return out.str();
   }
 
@@ -383,6 +383,12 @@ class WebApp {
     }
     if (method == "POST" && path == "/api/register") {
       return Register(request);
+    }
+    if (method == "POST" && path == "/api/profile/nickname") {
+      return ChangeNickname(request);
+    }
+    if (method == "POST" && path == "/api/profile/password") {
+      return ChangePassword(request);
     }
     if (method == "POST" && path == "/api/logout") {
       return Logout(request);
@@ -541,8 +547,29 @@ class WebApp {
                   request.Param("seller") == "true";
     User user = user_service_.Register(request.Param("email"),
                                        request.Param("phone"),
-                                       request.Param("password"), seller);
+                                       request.Param("password"), seller,
+                                       request.Param("nickname"));
     return JsonOk(UserJson(user));
+  }
+
+  Response ChangeNickname(const Request& request) {
+    auto user = CurrentUser(request);
+    if (!user) {
+      throw DomainError(ErrorCode::kUnauthorized, "请先登录");
+    }
+    User updated =
+        user_service_.ChangeNickname(user->id, request.Param("nickname"));
+    return JsonOk(UserJson(updated));
+  }
+
+  Response ChangePassword(const Request& request) {
+    auto user = CurrentUser(request);
+    if (!user) {
+      throw DomainError(ErrorCode::kUnauthorized, "请先登录");
+    }
+    user_service_.ChangePassword(user->id, request.Param("old_password"),
+                                 request.Param("new_password"));
+    return JsonOk("{\"message\":\"密码已修改\"}");
   }
 
   Response Logout(const Request& request) {
@@ -875,7 +902,10 @@ class WebApp {
     if (!target.empty()) {
       filter.target_type = target;
     }
-    filter.limit = 20;
+    std::size_t limit = static_cast<std::size_t>(std::atoi(request.Param("limit").c_str()));
+    std::size_t offset = static_cast<std::size_t>(std::atoi(request.Param("offset").c_str()));
+    filter.limit = limit == 0 ? 20 : (limit > 100 ? 100 : limit);
+    filter.offset = offset;
     std::ostringstream out;
     out << "[";
     bool first = true;

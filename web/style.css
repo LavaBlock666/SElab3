@@ -1509,9 +1509,7 @@ html {
   background: var(--bg);
 }
 
-html.no-scrollbar .topbar {
-  padding-right: calc(28px + var(--sbw, 15px));
-}
+
 
 /* 登录页：标题固定，表单切换不移动位置；输入框与占位符字体一致 */
 .login-panel {
@@ -1691,4 +1689,70 @@ html {
 *::-webkit-scrollbar {
   width: 0;
   height: 0;
+}
+
+/* 我的预约行高一致 */
+#app-view.screen-reservations .table tbody tr {
+  height: 56px;
+}
+
+#app-view.screen-reservations .table td {
+  vertical-align: middle;
+}
+
+/* 顶部账户下拉菜单 */
+.account-menu {
+  position: relative;
+}
+
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 150px;
+  justify-content: space-between;
+}
+
+.account-caret {
+  color: var(--sub);
+  font-size: 11px;
+}
+
+.account-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 150px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  z-index: 120;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background: #f2f5fb;
+}
+
+.dropdown-item.danger {
+  color: var(--danger);
+}
+
+/* 滚动条已隐藏，顶栏右侧固定留出同等空间，保证各页面按钮位置一致 */
+.topbar {
+  padding-right: 43px;
 }

@@ -142,7 +142,7 @@ async function showApp(user) {
   $('#login-view').hidden = true;
   $('#app-view').hidden = false;
   $('#global-refresh').hidden = false;
-  $('#user-email').textContent = user.email;
+  $('#account-name').textContent = user.nickname || user.email;
   state.categories = await api('/api/categories');
   refreshNotifyDot();
   if (notifyTimer) {
@@ -1033,7 +1033,10 @@ async function reportAction(id, uphold, note, main) {
 
 async function renderStats(main) {
   const stats = await api('/api/stats');
-  const logs = await api('/api/logs' + (state.logTarget ? '?target=' + encodeURIComponent(state.logTarget) : ''));
+  const logQuery = '?limit=15&offset=0' +
+    (state.logTarget ? '&target=' + encodeURIComponent(state.logTarget) : '');
+  const logs = await api('/api/logs' + logQuery);
+  state.logOffset = logs.length;
   const maxCategory = Math.max(1, ...stats.categories.map((item) => item.count));
   const maxDaily = Math.max(1, ...stats.daily);
   const points = stats.daily.map((value, index) => {
@@ -1084,7 +1087,7 @@ async function renderStats(main) {
     <table class="table fixed">
       <colgroup><col style="width:20%"><col style="width:24%"><col style="width:18%"><col style="width:38%"></colgroup>
       <thead><tr><th>时间</th><th>操作人</th><th>操作</th><th>对象</th></tr></thead>
-      <tbody>
+      <tbody id="log-body">
         ${logs.map((log) => `<tr>
           <td>${esc(log.time)}</td>
           <td>${esc(log.operator)}</td>
@@ -1092,11 +1095,40 @@ async function renderStats(main) {
           <td>${esc(log.target_type)} / ${esc(log.target_id)}</td>
         </tr>`).join('') || '<tr><td colspan="4" class="empty">暂无日志</td></tr>'}
       </tbody>
-    </table>`;
+    </table>
+    <div style="text-align:center;margin-top:16px">
+      <button class="btn btn-ghost" id="log-more" ${logs.length < 15 ? 'hidden' : ''}>显示更多</button>
+    </div>`;
   $('#log-target').addEventListener('change', (event) => {
     state.logTarget = event.target.value;
     renderStats(main);
   });
+  const more = $('#log-more');
+  if (more) {
+    more.addEventListener('click', async () => {
+      const query = '?limit=15&offset=' + state.logOffset +
+        (state.logTarget ? '&target=' + encodeURIComponent(state.logTarget) : '');
+      try {
+        const next = await api('/api/logs' + query);
+        state.logOffset += next.length;
+        const body = $('#log-body');
+        if (body.querySelector('.empty')) {
+          body.innerHTML = '';
+        }
+        body.insertAdjacentHTML('beforeend', next.map((log) => `<tr>
+          <td>${esc(log.time)}</td>
+          <td>${esc(log.operator)}</td>
+          <td><strong>${esc(log.action)}</strong></td>
+          <td>${esc(log.target_type)} / ${esc(log.target_id)}</td>
+        </tr>`).join(''));
+        if (next.length < 15) {
+          more.hidden = true;
+        }
+      } catch (error) {
+        toast(error.message, true);
+      }
+    });
+  }
 }
 
 // ---------------------------------------------------------------- 通知
@@ -1234,7 +1266,27 @@ $('#back-to-top').addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-$('#btn-logout').addEventListener('click', async () => {
+function closeAccountMenu() {
+  const dropdown = document.querySelector('#account-dropdown');
+  if (dropdown) {
+    dropdown.hidden = true;
+  }
+}
+
+$('#btn-account').addEventListener('click', (event) => {
+  event.stopPropagation();
+  const dropdown = document.querySelector('#account-dropdown');
+  dropdown.hidden = !dropdown.hidden;
+});
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.account-menu')) {
+    closeAccountMenu();
+  }
+});
+
+$('#menu-logout').addEventListener('click', async () => {
+  closeAccountMenu();
   try {
     await api('/api/logout', { method: 'POST' });
   } catch (error) {
@@ -1242,6 +1294,80 @@ $('#btn-logout').addEventListener('click', async () => {
   }
   clearSession();
   showLogin();
+});
+
+$('#menu-nickname').addEventListener('click', () => {
+  closeAccountMenu();
+  openModal(`
+    <h3>修改用户名</h3>
+    <div class="form-group">
+      <label>新昵称</label>
+      <input class="input" id="nickname-input" value="${esc(state.user.nickname || '')}" placeholder="2-16 个字符" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="nickname-cancel">取消</button>
+      <button class="btn btn-primary" id="nickname-save">保存</button>
+    </div>`, (modal) => {
+    modal.querySelector('#nickname-cancel').addEventListener('click', closeModal);
+    modal.querySelector('#nickname-save').addEventListener('click', async () => {
+      try {
+        const updated = await api('/api/profile/nickname', {
+          method: 'POST',
+          body: { nickname: modal.querySelector('#nickname-input').value.trim() }
+        });
+        state.user.nickname = updated.nickname;
+        document.querySelector('#account-name').textContent =
+          updated.nickname || updated.email;
+        closeModal();
+        toast('用户名已修改');
+      } catch (error) {
+        toast(error.message, true);
+      }
+    });
+  });
+});
+
+$('#menu-password').addEventListener('click', () => {
+  closeAccountMenu();
+  openModal(`
+    <h3>修改密码</h3>
+    <div class="form-group">
+      <label>原密码</label>
+      <input class="input" type="password" id="old-password" />
+    </div>
+    <div class="form-group">
+      <label>新密码</label>
+      <input class="input" type="password" id="new-password" placeholder="至少 8 位，含字母与数字" />
+    </div>
+    <div class="form-group">
+      <label>确认新密码</label>
+      <input class="input" type="password" id="confirm-password" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="password-cancel">取消</button>
+      <button class="btn btn-primary" id="password-save">保存</button>
+    </div>`, (modal) => {
+    modal.querySelector('#password-cancel').addEventListener('click', closeModal);
+    modal.querySelector('#password-save').addEventListener('click', async () => {
+      const oldPassword = modal.querySelector('#old-password').value;
+      const newPassword = modal.querySelector('#new-password').value;
+      const confirmPassword = modal.querySelector('#confirm-password').value;
+      if (newPassword !== confirmPassword) {
+        toast('两次输入的新密码不一致', true);
+        return;
+      }
+      try {
+        await api('/api/profile/password', {
+          method: 'POST',
+          body: { old_password: oldPassword, new_password: newPassword }
+        });
+        closeModal();
+        toast('密码已修改');
+      } catch (error) {
+        toast(error.message, true);
+      }
+    });
+  });
 });
 
 $('#btn-notify').addEventListener('click', openNotifications);

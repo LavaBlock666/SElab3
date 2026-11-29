@@ -160,8 +160,30 @@ void UserService::EnsureUnique(const std::string& email,
   }
 }
 
+namespace {
+
+void EnsureNicknameValid(const IUserRepository& users, const std::string& nickname,
+                         const std::string& self_id) {
+  std::string clean = Trim(nickname);
+  if (Utf8Length(clean) < 2 || Utf8Length(clean) > 16) {
+    throw DomainError(ErrorCode::kInvalidArgument, "昵称需要 2-16 个字符");
+  }
+  for (const auto& user : users.All()) {
+    if (user.id == self_id) {
+      continue;
+    }
+    if (ToLower(user.email) == ToLower(clean) || user.phone == clean ||
+        (!user.nickname.empty() && ToLower(user.nickname) == ToLower(clean))) {
+      throw DomainError(ErrorCode::kDuplicate, "昵称已被占用");
+    }
+  }
+}
+
+}  // namespace
+
 User UserService::Register(const std::string& email, const std::string& phone,
-                           const std::string& password, bool as_seller) {
+                           const std::string& password, bool as_seller,
+                           const std::string& nickname) {
   std::string clean_email = ToLower(Trim(email));
   std::string clean_phone = Trim(phone);
   if (!IsValidEmail(clean_email)) {
@@ -175,11 +197,16 @@ User UserService::Register(const std::string& email, const std::string& phone,
                       "密码至少 8 位，且同时包含字母和数字");
   }
   EnsureUnique(clean_email, clean_phone);
+  std::string clean_nickname = Trim(nickname);
+  if (!clean_nickname.empty()) {
+    EnsureNicknameValid(users_, clean_nickname, "");
+  }
 
   User user;
   user.id = ids_.Next("US");
   user.email = clean_email;
   user.phone = clean_phone;
+  user.nickname = clean_nickname;
   user.salt = hasher_.GenerateSalt();
   user.password_hash = hasher_.Hash(password, user.salt);
   user.roles.insert(Role::kBuyer);
@@ -189,6 +216,40 @@ User UserService::Register(const std::string& email, const std::string& phone,
   user.status = UserStatus::kActive;
   user.created_at = clock_.Now();
   users_.Add(user);
+  return user;
+}
+
+void UserService::ChangePassword(const std::string& user_id,
+                                const std::string& old_password,
+                                const std::string& new_password) {
+  auto found = users_.FindById(user_id);
+  if (!found) {
+    throw DomainError(ErrorCode::kNotFound, "用户不存在");
+  }
+  User user = *found;
+  if (!hasher_.Verify(old_password, user.salt, user.password_hash)) {
+    throw DomainError(ErrorCode::kInvalidArgument, "原密码不正确");
+  }
+  if (!IsStrongPassword(new_password)) {
+    throw DomainError(ErrorCode::kInvalidArgument,
+                      "密码至少 8 位，且同时包含字母和数字");
+  }
+  user.salt = hasher_.GenerateSalt();
+  user.password_hash = hasher_.Hash(new_password, user.salt);
+  users_.Update(user);
+}
+
+User UserService::ChangeNickname(const std::string& user_id,
+                                 const std::string& nickname) {
+  auto found = users_.FindById(user_id);
+  if (!found) {
+    throw DomainError(ErrorCode::kNotFound, "用户不存在");
+  }
+  std::string clean = Trim(nickname);
+  EnsureNicknameValid(users_, clean, user_id);
+  User user = *found;
+  user.nickname = clean;
+  users_.Update(user);
   return user;
 }
 

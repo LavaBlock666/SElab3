@@ -39,9 +39,16 @@ class UserService {
 
   // 注册：邮箱/手机号唯一，密码至少 8 位且同时含字母与数字。
   User Register(const std::string& email, const std::string& phone,
-                const std::string& password, bool as_seller);
+                const std::string& password, bool as_seller,
+                const std::string& nickname = "");
   // 登录：连续 5 次失败锁定 15 分钟；锁定期内即使密码正确也拒绝。
   User Login(const std::string& account, const std::string& password);
+  // 修改密码：校验旧密码，新密码需满足强度要求。
+  void ChangePassword(const std::string& user_id, const std::string& old_password,
+                      const std::string& new_password);
+  // 修改昵称：2-16 个字符，且不能与其他用户重复。
+  User ChangeNickname(const std::string& user_id, const std::string& nickname);
+
   // 管理员创建账号（初始化演示数据用）。
   User CreateAdmin(const std::string& email, const std::string& phone,
                    const std::string& password);
@@ -209,6 +216,7 @@ struct LogFilter {
   std::optional<std::string> target_type;
   std::optional<Timestamp> from;
   std::optional<Timestamp> to;
+  std::size_t offset = 0;
   std::size_t limit = 200;
 };
 
