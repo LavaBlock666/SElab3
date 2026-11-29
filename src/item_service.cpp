@@ -70,6 +70,20 @@ Item ItemService::CreateDraft(const std::string& seller_id,
   return item;
 }
 
+void ItemService::DeleteDraft(const std::string& seller_id,
+                                const std::string& item_id) {
+  Item item = MustFindItem(items_, item_id);
+  if (item.seller_id != seller_id) {
+    throw DomainError(ErrorCode::kPermissionDenied, "只能删除自己的商品");
+  }
+  if (item.status != ItemStatus::kDraft) {
+    throw DomainError(ErrorCode::kStateError, "只有草稿可以删除");
+  }
+  internal::WriteLog(logs_, clock_, ids_, seller_id, "删除草稿", "商品", item.id,
+                     item.title);
+  items_.Remove(item.id);
+}
+
 Item ItemService::UpdateDraft(const std::string& seller_id,
                               const std::string& item_id,
                               const std::string& title,

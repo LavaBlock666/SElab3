@@ -430,6 +430,9 @@ class WebApp {
     if (method == "POST" && path == "/api/seller/draft") {
       return SellerUpdateDraft(request);
     }
+    if (method == "POST" && path == "/api/seller/delete") {
+      return SellerDeleteDraft(request);
+    }
     if (method == "POST" && path == "/api/seller/action") {
       return SellerAction(request);
     }
@@ -753,6 +756,15 @@ class WebApp {
     }
     auto category = categories_.FindById(item.category_id);
     return JsonOk(ItemJson(item, category ? category->name : "未分类", user->email));
+  }
+
+  Response SellerDeleteDraft(const Request& request) {
+    auto user = CurrentUser(request);
+    if (!user || !user->HasRole(Role::kSeller)) {
+      throw DomainError(ErrorCode::kPermissionDenied, "需要卖家身份");
+    }
+    item_service_.DeleteDraft(user->id, request.Param("id"));
+    return JsonOk("{\"message\":\"草稿已删除\"}");
   }
 
   Response SellerUpdateDraft(const Request& request) {

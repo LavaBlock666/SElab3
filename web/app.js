@@ -827,6 +827,7 @@ async function renderSeller(main) {
       <td>
         ${item.status === 'draft' ? `<button class="btn btn-primary btn-sm" data-edit="${esc(item.id)}">编辑</button>` : ''}
         ${item.status === 'draft' ? `<button class="btn btn-ghost btn-sm" data-submit="${esc(item.id)}">提交审核</button>` : ''}
+        ${item.status === 'draft' ? `<button class="btn btn-danger btn-sm" data-delete="${esc(item.id)}">删除</button>` : ''}
         ${item.status === 'published' || item.status === 'reserved' ? `<button class="btn btn-ghost btn-sm" data-offline="${esc(item.id)}">下架</button>` : ''}
         ${item.status === 'draft' ? '' : `<button class="btn btn-ghost btn-sm" data-view="${esc(item.id)}">查看</button>`}
       </td>
@@ -840,6 +841,32 @@ async function renderSeller(main) {
   });
   body.querySelectorAll('[data-edit]').forEach((button) => {
     button.addEventListener('click', () => go('publish', button.dataset.edit));
+  });
+  body.querySelectorAll('[data-delete]').forEach((button) => {
+    button.addEventListener('click', () => {
+      openModal(`
+        <h3>删除草稿</h3>
+        <p style="color:#646a73;line-height:1.8">删除后不可恢复，确定删除这条草稿吗？</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="delete-cancel">取消</button>
+          <button class="btn btn-danger" id="delete-confirm">删除</button>
+        </div>`, (modal) => {
+        modal.querySelector('#delete-cancel').addEventListener('click', closeModal);
+        modal.querySelector('#delete-confirm').addEventListener('click', async () => {
+          try {
+            await api('/api/seller/delete', {
+              method: 'POST',
+              body: { id: button.dataset.delete }
+            });
+            closeModal();
+            toast('草稿已删除');
+            renderSeller(main);
+          } catch (error) {
+            toast(error.message, true);
+          }
+        });
+      });
+    });
   });
   body.querySelectorAll('[data-view]').forEach((button) => {
     button.addEventListener('click', () => go('detail', button.dataset.view));

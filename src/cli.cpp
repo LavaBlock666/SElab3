@@ -596,8 +596,8 @@ class ConsoleUI {
     Item item = list[index - 1];
     PrintItemDetail(item);
     std::cout << "1) Edit description  2) Change price  3) Take offline  "
-                 "4) Submit for review  0) back\n";
-    int action = ReadInt("Select: ", 0, 4);
+                 "4) Submit for review  5) Delete draft  0) back\n";
+    int action = ReadInt("Select: ", 0, 5);
     switch (action) {
       case 1: {
         std::string title = ReadLine("New title (Enter to keep): ");
@@ -630,6 +630,14 @@ class ConsoleUI {
         Item submitted = item_service_.SubmitForReview(current_->id, item.id);
         std::cout << "Submitted. Current status: "
                   << ItemStatusEn(submitted.status) << "\n";
+        break;
+      }
+      case 5: {
+        if (!Confirm("Delete this draft permanently")) {
+          break;
+        }
+        item_service_.DeleteDraft(current_->id, item.id);
+        std::cout << "Draft deleted.\n";
         break;
       }
       default:

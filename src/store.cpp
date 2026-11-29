@@ -380,6 +380,14 @@ void FileItemRepository::Update(const Item& item) {
   table_.rows().push_back(item);
 }
 
+
+void FileItemRepository::Remove(const std::string& id) {
+  auto& rows = table_.rows();
+  rows.erase(std::remove_if(rows.begin(), rows.end(),
+                            [&id](const Item& item) { return item.id == id; }),
+             rows.end());
+}
+
 // ---------- 预约仓储 ----------
 
 FileReservationRepository::FileReservationRepository(const std::string& path)

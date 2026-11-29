@@ -77,6 +77,7 @@ class IItemRepository {
   virtual std::vector<Item> FindBySeller(const std::string& seller_id) const = 0;
   virtual void Add(const Item& item) = 0;
   virtual void Update(const Item& item) = 0;
+  virtual void Remove(const std::string& id) = 0;
 };
 
 class IReservationRepository {
@@ -156,6 +157,7 @@ class FileItemRepository : public IItemRepository {
   std::vector<Item> FindBySeller(const std::string& seller_id) const override;
   void Add(const Item& item) override;
   void Update(const Item& item) override;
+  void Remove(const std::string& id) override;
 
  private:
   Table<Item> table_;

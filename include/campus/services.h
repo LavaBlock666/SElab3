@@ -92,6 +92,8 @@ class ItemService {
   // 设置商品图片地址（仅本人商品，终态不允许修改）。
   Item SetImage(const std::string& seller_id, const std::string& item_id,
                 const std::string& url);
+  // 删除草稿：仅本人草稿可删除，删除后不可恢复。
+  void DeleteDraft(const std::string& seller_id, const std::string& item_id);
   std::vector<Item> ListBySeller(const std::string& seller_id) const;
   std::vector<Item> ListByStatus(ItemStatus status) const;
   std::optional<Item> Find(const std::string& item_id) const;
