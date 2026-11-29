@@ -67,13 +67,25 @@ Reservation ReservationService::Reserve(const std::string& buyer_id,
     throw DomainError(ErrorCode::kConflict, "该商品已被预约");
   }
 
+  Timestamp now = clock_.Now();
+  int today_count = 0;
+  for (const auto& existing : reservations_.All()) {
+    if (existing.buyer_id == buyer_id &&
+        IsSameLocalDay(existing.created_at, now)) {
+      ++today_count;
+    }
+  }
+  if (today_count >= 5) {
+    throw DomainError(ErrorCode::kConflict, "每天最多预约 5 次，请明天再试");
+  }
+
   Reservation reservation;
   reservation.id = ids_.Next("RS");
   reservation.item_id = item_id;
   reservation.buyer_id = buyer_id;
   reservation.status = ReservationStatus::kPending;
   reservation.request_id = request_id;
-  reservation.created_at = clock_.Now();
+  reservation.created_at = now;
   reservations_.Add(reservation);
 
   if (!CanTransition(item.status, ItemStatus::kReserved)) {

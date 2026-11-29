@@ -1672,3 +1672,13 @@ html {
 #report-list {
   padding-bottom: 90px;
 }
+
+/* 隐藏滚动条，保留滚动能力 */
+html {
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}

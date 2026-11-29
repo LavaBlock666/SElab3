@@ -604,26 +604,40 @@ function readImageFile(file, callback) {
   reader.readAsDataURL(file);
 }
 
-async function renderPublish(main) {
+async function renderPublish(main, payload) {
+  const editingId = payload || null;
+  let editing = null;
+  if (editingId) {
+    try {
+      editing = await api('/api/item?id=' + encodeURIComponent(editingId));
+    } catch (error) {
+      editing = null;
+    }
+  }
+  if (!editing) {
+    state.publishImage = '';
+  } else {
+    state.publishImage = editing.image || '';
+  }
   main.innerHTML = `
-    <h1 class="page-title">发布商品</h1>
+    <h1 class="page-title">${editing ? '编辑商品' : '发布商品'}</h1>
     <p class="page-sub">填写信息 → 提交审核 → 管理员通过后上架</p>
     <div class="publish-layout">
       <section class="form-card">
         <div class="form-group">
           <label>商品标题</label>
-          <input class="input" id="p-title" placeholder="品类 + 型号 + 成色" />
+          <input class="input" id="p-title" placeholder="品类 + 型号 + 成色" value="${editing ? esc(editing.title) : ''}" />
         </div>
         <div class="form-row">
           <div class="form-group">
             <label>分类</label>
             <select class="select" id="p-category">
-              ${state.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
+              ${state.categories.map((c) => `<option value="${esc(c.id)}" ${editing && editing.category_id === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
             </select>
           </div>
           <div class="form-group">
             <label>价格（元）</label>
-            <input class="input" id="p-price" placeholder="例如 480" />
+            <input class="input" id="p-price" placeholder="例如 480" value="${editing ? esc(editing.price) : ''}" />
           </div>
         </div>
         <div class="form-group">
@@ -642,7 +656,7 @@ async function renderPublish(main) {
         </div>
         <div class="form-group desc-group">
           <label>商品描述</label>
-          <textarea class="textarea" id="p-desc" placeholder="成色、使用情况、交易地点等"></textarea>
+          <textarea class="textarea" id="p-desc" placeholder="成色、使用情况、交易地点等">${editing ? esc(editing.description) : ''}</textarea>
         </div>
         <div class="publish-actions" style="display:flex;gap:12px">
           <button class="btn btn-ghost" id="p-draft" style="padding:13px 28px">保存草稿</button>
@@ -686,18 +700,31 @@ async function renderPublish(main) {
   });
 
   const submit = async (withSubmit) => {
+    const body = {
+      title: $('#p-title').value.trim(),
+      category: $('#p-category').value,
+      price: $('#p-price').value.trim(),
+      description: $('#p-desc').value.trim(),
+      image: state.publishImage
+    };
     try {
-      await api('/api/seller/item', {
-        method: 'POST',
-        body: {
-          title: $('#p-title').value.trim(),
-          category: $('#p-category').value,
-          price: $('#p-price').value.trim(),
-          description: $('#p-desc').value.trim(),
-          image: state.publishImage,
-          submit: withSubmit ? '1' : '0'
+      if (editingId) {
+        await api('/api/seller/draft', {
+          method: 'POST',
+          body: { ...body, id: editingId }
+        });
+        if (withSubmit) {
+          await api('/api/seller/action', {
+            method: 'POST',
+            body: { id: editingId, action: 'submit' }
+          });
         }
-      });
+      } else {
+        await api('/api/seller/item', {
+          method: 'POST',
+          body: { ...body, submit: withSubmit ? '1' : '0' }
+        });
+      }
       state.publishImage = '';
       toast(withSubmit ? '已提交审核' : '草稿已保存');
       go('seller');
@@ -783,9 +810,10 @@ async function renderSeller(main) {
       <td>${statusChip(item)}</td>
       <td>${item.views}</td>
       <td>
-        ${item.status === 'draft' ? `<button class="btn btn-primary btn-sm" data-submit="${esc(item.id)}">提交审核</button>` : ''}
+        ${item.status === 'draft' ? `<button class="btn btn-primary btn-sm" data-edit="${esc(item.id)}">编辑</button>` : ''}
+        ${item.status === 'draft' ? `<button class="btn btn-ghost btn-sm" data-submit="${esc(item.id)}">提交审核</button>` : ''}
         ${item.status === 'published' || item.status === 'reserved' ? `<button class="btn btn-ghost btn-sm" data-offline="${esc(item.id)}">下架</button>` : ''}
-        <button class="btn btn-ghost btn-sm" data-view="${esc(item.id)}">查看</button>
+        ${item.status === 'draft' ? '' : `<button class="btn btn-ghost btn-sm" data-view="${esc(item.id)}">查看</button>`}
       </td>
     </tr>`).join('')}
   </tbody></table>`;
@@ -794,6 +822,9 @@ async function renderSeller(main) {
   });
   body.querySelectorAll('[data-offline]').forEach((button) => {
     button.addEventListener('click', () => sellerAction(button.dataset.offline, 'offline', main));
+  });
+  body.querySelectorAll('[data-edit]').forEach((button) => {
+    button.addEventListener('click', () => go('publish', button.dataset.edit));
   });
   body.querySelectorAll('[data-view]').forEach((button) => {
     button.addEventListener('click', () => go('detail', button.dataset.view));

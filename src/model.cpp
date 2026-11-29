@@ -29,6 +29,21 @@ Timestamp Now() {
   return duration_cast<seconds>(system_clock::now().time_since_epoch()).count();
 }
 
+bool IsSameLocalDay(Timestamp a, Timestamp b) {
+  std::time_t ta = static_cast<std::time_t>(a);
+  std::time_t tb = static_cast<std::time_t>(b);
+  std::tm tma{};
+  std::tm tmb{};
+#ifdef _WIN32
+  localtime_s(&tma, &ta);
+  localtime_s(&tmb, &tb);
+#else
+  tma = *std::localtime(&ta);
+  tmb = *std::localtime(&tb);
+#endif
+  return tma.tm_year == tmb.tm_year && tma.tm_yday == tmb.tm_yday;
+}
+
 std::string FormatTime(Timestamp time) {
   std::time_t raw = static_cast<std::time_t>(time);
   std::tm parts{};

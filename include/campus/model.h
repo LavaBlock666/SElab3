@@ -200,6 +200,9 @@ bool StartsWith(const std::string& text, const std::string& prefix);
 bool Contains(const std::string& text, const std::string& needle);
 
 Timestamp Now();
+
+// 两个时间戳是否落在同一个本地自然日。
+bool IsSameLocalDay(Timestamp a, Timestamp b);
 std::string FormatTime(Timestamp time);
 std::optional<Timestamp> ParseTime(const std::string& text);
 std::string FormatDate(Timestamp time);

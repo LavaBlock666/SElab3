@@ -51,6 +51,17 @@ Report ReportService::Submit(const std::string& reporter_id,
     }
   }
 
+  int today_count = 0;
+  for (const auto& existing : reports_.All()) {
+    if (existing.reporter_id == reporter_id &&
+        IsSameLocalDay(existing.created_at, now)) {
+      ++today_count;
+    }
+  }
+  if (today_count >= 5) {
+    throw DomainError(ErrorCode::kConflict, "每天最多举报 5 次，请明天再试");
+  }
+
   Report report;
   report.id = ids_.Next("RP");
   report.item_id = item_id;

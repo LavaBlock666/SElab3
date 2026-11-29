@@ -207,6 +207,7 @@ std::string ItemJson(const Item& item, const std::string& category,
       << "\"seller_id\":" << Quote(item.seller_id) << ","
       << "\"description\":" << Quote(item.description) << ","
       << "\"image\":" << Quote(item.image) << ","
+      << "\"category_id\":" << Quote(item.category_id) << ","
       << "\"views\":" << item.view_count << ","
       << "\"created_at\":" << Quote(FormatTime(item.created_at)) << ","
       << "\"reject_reason\":" << Quote(item.reject_reason)
@@ -407,6 +408,9 @@ class WebApp {
     }
     if (method == "POST" && path == "/api/seller/item") {
       return SellerCreateItem(request);
+    }
+    if (method == "POST" && path == "/api/seller/draft") {
+      return SellerUpdateDraft(request);
     }
     if (method == "POST" && path == "/api/seller/action") {
       return SellerAction(request);
@@ -699,6 +703,35 @@ class WebApp {
     }
     auto category = categories_.FindById(item.category_id);
     return JsonOk(ItemJson(item, category ? category->name : "未分类", user->email));
+  }
+
+  Response SellerUpdateDraft(const Request& request) {
+    auto user = CurrentUser(request);
+    if (!user || !user->HasRole(Role::kSeller)) {
+      throw DomainError(ErrorCode::kPermissionDenied, "需要卖家身份");
+    }
+    auto price = ParseMoney(request.Param("price"));
+    if (!price) {
+      throw DomainError(ErrorCode::kInvalidArgument, "价格格式不正确");
+    }
+    Item item = item_service_.UpdateDraft(
+        user->id, request.Param("id"), request.Param("title"),
+        request.Param("description"), request.Param("category"), *price);
+    std::string image = request.Param("image");
+    if (image.rfind("data:image/", 0) == 0) {
+      std::string url = SaveUpload(image, item.id);
+      if (!url.empty()) {
+        item = item_service_.SetImage(user->id, item.id, url);
+      }
+    } else if (image.rfind("/uploads/", 0) == 0) {
+      item = item_service_.SetImage(user->id, item.id, image);
+    }
+    auto category = categories_.FindById(item.category_id);
+    auto seller = users_.FindById(item.seller_id);
+    std::ostringstream out;
+    out << ItemJson(item, category ? category->name : "未分类",
+                    seller ? seller->email : item.seller_id);
+    return JsonOk(out.str());
   }
 
   Response SellerAction(const Request& request) {
