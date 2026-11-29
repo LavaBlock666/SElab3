@@ -1535,3 +1535,19 @@ html.no-scrollbar .topbar {
   position: relative;
   top: 14px;
 }
+
+/* 所有页面左上角标题的位置与字号统一 */
+.main {
+  padding: 24px 32px 40px;
+}
+
+#app-view.screen-browse .main,
+#app-view.screen-publish .main {
+  padding: 24px 32px 14px;
+}
+
+.page-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  line-height: 1.3;
+}

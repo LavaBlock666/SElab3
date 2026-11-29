@@ -70,7 +70,12 @@ async function api(path, options = {}) {
     init.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     init.body = new URLSearchParams(options.body).toString();
   }
-  const response = await fetch(path, init);
+  let response;
+  try {
+    response = await fetch(path, init);
+  } catch (networkError) {
+    throw new Error('无法连接服务器，请确认服务已启动');
+  }
   let payload = null;
   try {
     payload = await response.json();
