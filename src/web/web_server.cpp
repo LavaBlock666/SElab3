@@ -13,6 +13,7 @@
 #include <condition_variable>
 #include <deque>
 #include <mutex>
+#include <random>
 #include <thread>
 #include <cstdio>
 #include <cstdlib>
@@ -117,6 +118,17 @@ std::map<std::string, std::string> ParseParams(const std::string& text) {
     start = end + 1;
   }
   return result;
+}
+
+std::string RandomSessionId() {
+  static std::mutex mutex;
+  static std::mt19937_64 rng(std::random_device{}());
+  std::lock_guard<std::mutex> guard(mutex);
+  unsigned long long a = rng();
+  unsigned long long b = rng();
+  char buffer[40];
+  std::snprintf(buffer, sizeof(buffer), "SID-%016llx%016llx", a, b);
+  return std::string(buffer);
 }
 
 std::vector<unsigned char> Base64Decode(const std::string& input) {
@@ -533,7 +545,7 @@ class WebApp {
   Response Login(const Request& request) {
     User user = user_service_.Login(request.Param("account"),
                                     request.Param("password"));
-    std::string sid = ids_.Next("SID");
+    std::string sid = RandomSessionId();
     // 同一账户只允许一个有效会话：新登录会顶掉旧会话。
     for (auto it = sessions_.begin(); it != sessions_.end();) {
       if (it->second == user.id) {
@@ -1156,6 +1168,10 @@ std::string ReadRequest(SOCKET client) {
   if (pos != std::string::npos) {
     content_length = static_cast<std::size_t>(
         std::atol(headers.c_str() + pos + 15));
+  }
+  constexpr std::size_t kMaxBodyBytes = 8 * 1024 * 1024;
+  if (content_length > kMaxBodyBytes) {
+    return std::string();
   }
   std::size_t body_start = header_end + 4;
   while (data.size() < body_start + content_length) {

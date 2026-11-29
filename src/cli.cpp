@@ -380,7 +380,7 @@ class ConsoleUI {
     }
     std::cout << "0) Exit program\n";
     int choice = ReadInt("Select: ", 0, static_cast<int>(actions.size()));
-    if (choice == 0) {
+    if (choice <= 0) {
       running_ = false;
       return;
     }
