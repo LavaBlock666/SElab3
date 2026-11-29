@@ -534,6 +534,14 @@ class WebApp {
     User user = user_service_.Login(request.Param("account"),
                                     request.Param("password"));
     std::string sid = ids_.Next("SID");
+    // 同一账户只允许一个有效会话：新登录会顶掉旧会话。
+    for (auto it = sessions_.begin(); it != sessions_.end();) {
+      if (it->second == user.id) {
+        it = sessions_.erase(it);
+      } else {
+        ++it;
+      }
+    }
     sessions_[sid] = user.id;
     // 会话号随响应返回；同时平铺用户字段，兼容尚未刷新的旧页面。
     std::string user_json = UserJson(user);
