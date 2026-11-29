@@ -1904,3 +1904,17 @@ html {
 .tab.active {
   font-weight: 600;
 }
+
+/* 登录/注册切换时固定整块高度，标题与页签不上下移动 */
+.login-inner {
+  height: 640px;
+  min-height: 0;
+  position: relative;
+  top: 40px;
+}
+
+@media (max-height: 720px) {
+  .login-inner {
+    height: auto;
+  }
+}
