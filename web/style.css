@@ -1521,58 +1521,12 @@ html.no-scrollbar .topbar {
 
 .login-inner {
   min-height: 560px;
-  position: relative;
-  top: -28px;
 }
 
 .login-title {
   margin: 0 0 64px;
   font-size: 22px;
   line-height: 1.6;
-}
-
-.input::placeholder,
-.textarea::placeholder {
-  font-family: inherit;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.input:-webkit-autofill,
-.input:-webkit-autofill:hover,
-.input:-webkit-autofill:focus {
-  font-family: inherit;
-  font-size: 14px;
-}
-
-/* 输入框与占位符完全一致的字体渲染 */
-.input,
-.input::placeholder {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: normal;
-  line-height: normal;
-}
-
-.input::placeholder {
-  color: #6b7280;
-  opacity: 1;
-}
-
-.input:-webkit-autofill,
-.input:-webkit-autofill:hover,
-.input:-webkit-autofill:focus {
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
-  -webkit-text-fill-color: var(--text);
-}
-
-/* 输入框统一抗锯齿，登录/注册区域整体下移一点 */
-.input,
-.textarea {
-  -webkit-font-smoothing: antialiased;
 }
 
 .tabs,

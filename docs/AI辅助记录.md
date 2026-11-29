@@ -266,3 +266,12 @@
 - 输入框字体统一：`.input` 与 `.input::placeholder` 同时指定 `font-family: inherit`、14px、
   正常字重与行高；占位符 `opacity: 1`，自动填充时也使用相同字体与文字颜色。
 - 自测：样式规则确认生效，单元测试通过。
+
+## 记录 23：登录标题下移、回退输入框字体覆盖（本轮）
+
+- 标题下移：去掉 `.login-inner` 的 `top: -28px`，整块内容下移 28px（浏览器实测标题 top 由 64.5 变为 92.5）。
+- 输入框字体：删除为占位符/自动填充添加的全部覆盖规则（`::placeholder` 字体与颜色、`-webkit-autofill`、
+  `-webkit-font-smoothing`），恢复为浏览器默认；已确认此前差异来自浏览器自动补全。
+- 保留：标题下方 64px 间距、页签与表单下移 14px。
+- 自测（全新 Chrome 计算样式）：标题 top 92.5、margin-bottom 64px、页签 top 14px、
+  占位符颜色恢复默认 rgb(117,117,117)。
