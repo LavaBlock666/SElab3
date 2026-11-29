@@ -128,6 +128,10 @@ function statusChip(item) {
 
 function showLogin() {
   state.user = null;
+  if (notifyTimer) {
+    clearInterval(notifyTimer);
+    notifyTimer = null;
+  }
   $('#app-view').hidden = true;
   $('#login-view').hidden = false;
   $('#global-refresh').hidden = true;
@@ -141,6 +145,10 @@ async function showApp(user) {
   $('#user-email').textContent = user.email;
   state.categories = await api('/api/categories');
   refreshNotifyDot();
+  if (notifyTimer) {
+    clearInterval(notifyTimer);
+  }
+  notifyTimer = setInterval(refreshNotifyDot, 15000);
   renderNavigation();
   // 所有角色登录后统一进入首页
   go('browse');
@@ -162,6 +170,8 @@ function renderNavigation() {
     `<button class="nav-item ${state.screen === item.id ? 'active' : ''}" data-nav="${item.id}">${item.label}</button>`
   ).join('');
 }
+
+let notifyTimer = null;
 
 async function refreshNotifyDot() {
   try {
@@ -210,7 +220,7 @@ function go(screen, payload) {
 function renderBrowse(main) {
   main.innerHTML = `
     <h1 class="page-title">全部商品</h1>
-    <p class="page-sub" id="browse-sub">加载中…</p>
+    <p class="page-sub" id="browse-sub"></p>
     <div class="browse-layout">
       <aside class="filters">
         <h3>筛选</h3>
@@ -395,8 +405,8 @@ async function renderDetail(main) {
         </div>
         ${item.reject_reason ? `<div class="notice">驳回理由：${esc(item.reject_reason)}</div>` : ''}
         <div class="notice">
-          <div class="notice-title">预约须知</div>
-          <ul class="notice-list">
+          <h3 class="side-title">预约须知</h3>
+          <ul class="tips-list">
             <li>同一商品仅允许一条有效预约，先到先得。</li>
             <li>预约后等待卖家确认，确认前可以取消。</li>
             <li>平台仅记录线下交易，不涉及在线支付与物流。</li>
@@ -1062,15 +1072,18 @@ async function openNotifications() {
         </div>`).join('') : '<div class="empty">暂无通知</div>'}
       </div>
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="n-mine">我的预约</button>
+        ${state.user.is_admin ? '' : '<button class="btn btn-ghost" id="n-mine">我的预约</button>'}
         <button class="btn btn-ghost" id="n-close">关闭</button>
         <button class="btn btn-primary" id="n-read">全部标记为已读</button>
       </div>`, (modal) => {
       modal.querySelector('#n-close').addEventListener('click', closeModal);
-      modal.querySelector('#n-mine').addEventListener('click', () => {
-        closeModal();
-        go('reservations');
-      });
+      const mine = modal.querySelector('#n-mine');
+      if (mine) {
+        mine.addEventListener('click', () => {
+          closeModal();
+          go('reservations');
+        });
+      }
       modal.querySelector('#n-read').addEventListener('click', async () => {
         try {
           await api('/api/notifications/read', { method: 'POST' });
