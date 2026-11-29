@@ -28,6 +28,7 @@ function resetRegisterForm() {
   const form = document.querySelector('#register-form');
   if (form) {
     form.reset();
+    resetPasswordToggles(form);
   }
 }
 
@@ -128,6 +129,7 @@ function statusChip(item) {
 
 function showLogin() {
   state.user = null;
+  resetPasswordToggles(document.querySelector('#login-form') || document);
   if (notifyTimer) {
     clearInterval(notifyTimer);
     notifyTimer = null;
@@ -1223,6 +1225,7 @@ $('#register-form').addEventListener('submit', async (event) => {
       method: 'POST',
       body: {
         email: form.get('email'), phone: form.get('phone'),
+        nickname: form.get('nickname'),
         password: form.get('password'), seller: form.get('seller') ? '1' : '0'
       }
     });
@@ -1272,6 +1275,30 @@ function closeAccountMenu() {
     dropdown.hidden = true;
   }
 }
+
+function resetPasswordToggles(scope = document) {
+  scope.querySelectorAll('.password-toggle').forEach((button) => {
+    const input = document.getElementById(button.dataset.target);
+    if (input) {
+      input.type = 'password';
+    }
+    button.textContent = '显示';
+  });
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.password-toggle');
+  if (!button) {
+    return;
+  }
+  const input = document.getElementById(button.dataset.target);
+  if (!input) {
+    return;
+  }
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  button.textContent = show ? '隐藏' : '显示';
+});
 
 $('#btn-account').addEventListener('click', (event) => {
   event.stopPropagation();

@@ -1756,3 +1756,136 @@ html {
 .topbar {
   padding-right: 43px;
 }
+
+/* 密码显示按钮 */
+.password-field {
+  position: relative;
+}
+
+.password-field .input {
+  padding-right: 64px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.password-toggle:hover {
+  text-decoration: underline;
+}
+
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* 浏览器缩放适配 */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+.topbar {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.topbar-right {
+  flex: none;
+}
+
+.account-button {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail-layout {
+  grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+}
+
+@media (max-width: 1180px) {
+  .detail-layout,
+  .publish-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .browse-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  #app-view.screen-publish {
+    height: auto;
+    overflow: visible;
+  }
+
+  #app-view.screen-publish .main {
+    height: auto;
+    overflow: visible;
+    padding-bottom: 90px;
+  }
+
+  #app-view.screen-publish .form-card {
+    height: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand {
+    display: none;
+  }
+
+  .browse-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #app-view.screen-browse {
+    height: auto;
+    overflow: visible;
+  }
+
+  #app-view.screen-browse .main {
+    height: auto;
+    overflow: visible;
+  }
+
+  #app-view.screen-browse .grid {
+    grid-template-rows: none;
+    grid-auto-rows: 280px;
+  }
+}
+
+@media (max-height: 760px) {
+  #app-view.screen-browse {
+    height: auto;
+    overflow: visible;
+  }
+
+  #app-view.screen-browse .main {
+    height: auto;
+    overflow: visible;
+  }
+
+  #app-view.screen-browse .grid {
+    grid-template-rows: none;
+    grid-auto-rows: 280px;
+  }
+}
